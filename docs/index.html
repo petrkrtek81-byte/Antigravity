@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Codespace">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23238636'/%3E%3Cpath d='M32 14v18' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M21 22a15 15 0 1 0 22 0' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Ovládání Codespace</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --green-bg: #238636;
+    --red: #f85149;
+    --red-bg: #b62324;
+    --yellow: #d29922;
+    --blue: #58a6ff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  main { max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 28px; margin: 0; }
+  h2 { font-size: 21px; margin: 0 0 12px; }
+  a { color: var(--blue); }
+  code { background: #262c36; padding: 1px 6px; border-radius: 6px; font-size: 0.92em; }
+  .muted { color: var(--muted); }
+  .small { font-size: 15px; }
+  [hidden] { display: none !important; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .who { color: var(--muted); font-size: 15px; margin-top: 2px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; min-width: 52px; padding: 0 22px;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: #21262d; color: var(--text);
+    font: inherit; font-weight: 600; font-size: 18px;
+    text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    user-select: none; -webkit-user-select: none;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-start { background: var(--green-bg); border-color: #2ea043; color: #fff; }
+  .btn-stop { background: var(--red-bg); border-color: #da3633; color: #fff; }
+  .btn-accent { background: #1f6feb; border-color: #388bfd; color: #fff; }
+  .btn-ghost { background: transparent; }
+  .btn-small { min-height: 48px; padding: 0 16px; font-size: 16px; }
+
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+
+  details.panel > summary {
+    cursor: pointer; font-weight: 700; font-size: 19px; list-style: none;
+    min-height: 48px; display: flex; align-items: center; gap: 10px;
+  }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+  details.panel[open] > summary::before { transform: rotate(90deg); }
+  .guide ol { padding-left: 22px; margin: 8px 0; }
+  .guide li { margin: 6px 0; }
+  .guide h3 { font-size: 18px; margin: 18px 0 6px; }
+  .guide .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+
+  .token-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  input[type=password], input[type=text] {
+    flex: 1 1 280px; min-height: 52px; padding: 0 14px;
+    font-size: 17px; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  }
+  input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+  .alert { border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; border: 1px solid; }
+  .alert-err { background: #2d1214; border-color: #6e2a2d; color: #ffb3ad; }
+  .alert-warn { background: #2b2111; border-color: #6b4e16; color: #f2cc60; }
+  .alert-ok { background: #12261a; border-color: #23542f; color: #7ee2a0; }
+  .alert p { margin: 4px 0; }
+
+  /* Zbývající hodiny */
+  .usage-big { font-size: 34px; font-weight: 800; line-height: 1.2; }
+  .usage-sub { font-size: 18px; margin: 4px 0 12px; }
+  .bar { height: 18px; background: #262c36; border-radius: 9px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--green); border-radius: 9px; transition: width .4s; }
+  .bar.warn > div { background: var(--yellow); }
+  .bar.crit > div { background: var(--red); }
+  .usage-legend { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; color: var(--muted); font-size: 15px; }
+
+  /* Codespaces */
+  .cs { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .cs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .cs-name { font-size: 20px; font-weight: 700; word-break: break-word; }
+  .cs-meta { color: var(--muted); font-size: 15px; margin: 6px 0 14px; }
+  .cs-meta div { margin: 2px 0; word-break: break-word; }
+  .cs-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cs-actions .btn { flex: 1 1 140px; }
+  .cs-note { margin-top: 12px; font-size: 15px; min-height: 1em; }
+  .cs-note.err { color: #ffb3ad; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 16px;
+    border: 1px solid; white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .badge .raw { font-weight: 400; opacity: .75; font-size: 14px; }
+  .st-ok   { color: var(--green);  border-color: #23542f; background: #12261a; }
+  .st-off  { color: #b1bac4;       border-color: #3d444d; background: #1c2128; }
+  .st-busy { color: var(--yellow); border-color: #6b4e16; background: #2b2111; }
+  .st-busy::before { animation: pulse 1s infinite alternate; }
+  .st-err  { color: var(--red);    border-color: #6e2a2d; background: #2d1214; }
+  @keyframes pulse { from { opacity: 1; } to { opacity: .25; } }
+
+  .spinner { width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 20px; }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 24px; }
+    .toolbar { width: 100%; }
+    .toolbar .btn { flex: 1 1 auto; }
+    .usage-big { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Ovládání Codespace</h1>
+      <div class="who" id="who"></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-small" id="btn-refresh" type="button" hidden>⟳ Obnovit</button>
+      <a class="btn btn-small btn-accent" href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">Otevřít Antigravity ↗</a>
+      <button class="btn btn-small btn-ghost" id="btn-logout" type="button" hidden>Odhlásit / smazat token</button>
+    </div>
+  </header>
+
+  <div id="global-alert" hidden></div>
+
+  <details class="panel guide" id="guide">
+    <summary>Návod: jak vytvořit token (stačí jednou)</summary>
+
+    <p>Aplikace mluví přímo s GitHubem tvým tokenem. Token se uloží <strong>jen v tomhle prohlížeči</strong> (localStorage), nikam jinam se neposílá a v repu nikdy není.</p>
+
+    <h3>Varianta A – fine-grained token (doporučeno, nejmenší oprávnění)</h3>
+    <div class="links">
+      <a class="btn btn-small btn-accent" target="_blank" rel="noopener noreferrer"
+         href="https://github.com/settings/personal-access-tokens/new?name=Ovl%C3%A1d%C3%A1n%C3%AD%20Codespace&amp;description=Ovl%C3%A1dac%C3%AD%20aplikace%20pro%20Codespace%20z%20iPadu&amp;codespaces=write&amp;codespaces_lifecycle_admin=write&amp;plan=read">Vytvořit fine-grained token ↗</a>
+    </div>
+    <ol>
+      <li>Odkaz výše otevře formulář s předvyplněným názvem a oprávněními. Ručně: <strong>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</strong> (na iPadu: avatar vpravo nahoře → Settings → úplně dole vlevo Developer settings).</li>
+      <li><strong>Expiration:</strong> zvol třeba 90 dní nebo vlastní datum. Až token vyprší, aplikace to řekne a vytvoříš nový.</li>
+      <li><strong>Repository access:</strong> <em>Only select repositories</em> → vyber <code>Antigravity</code> (repo, ze kterého je Codespace). Funguje i <em>All repositories</em>.</li>
+      <li><strong>Repository permissions</strong> (zkontroluj, případně nastav ručně):
+        <code>Codespaces</code> → <em>Read and write</em>,
+        <code>Codespaces lifecycle admin</code> → <em>Read and write</em>.
+        (<code>Metadata: Read-only</code> se přidá samo.)</li>
+      <li><strong>Account permissions:</strong> <code>Plan</code> → <em>Read-only</em> (kvůli zbývajícím hodinám zdarma).</li>
+      <li>Klepni na <strong>Generate token</strong>, zkopíruj ho (začíná <code>github_pat_</code>) a vlož do pole níže.</li>
+    </ol>
+
+    <h3>Varianta B – classic token (rychlejší, ale širší oprávnění)</h3>
+    <div class="links">
+      <a class="btn btn-small" target="_blank" rel="noopener noreferrer"
+         href="https://github.com/settings/tokens/new?scopes=codespace,user&amp;description=Ovl%C3%A1d%C3%A1n%C3%AD%20Codespace%20z%20iPadu">Vytvořit classic token ↗</a>
+    </div>
+    <ol>
+      <li>Ručně: <strong>GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic)</strong>.</li>
+      <li>Zaškrtni scopes <code>codespace</code> a <code>user</code> (odkaz výše je zaškrtne sám), nastav Expiration a dole klepni na <strong>Generate token</strong>.</li>
+      <li>Zkopíruj token (začíná <code>ghp_</code>) a vlož ho do pole níže.</li>
+    </ol>
+
+    <h3>Co je potřeba na co</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Funkce</th><th>Fine-grained token</th><th>Classic token</th></tr></thead>
+        <tbody>
+          <tr><td>Seznam Codespaces<br><span class="muted small">GET /user/codespaces</span></td><td>Repository: <code>Codespaces</code> – Read</td><td><code>codespace</code></td></tr>
+          <tr><td>Zapnout / Vypnout<br><span class="muted small">POST …/start, …/stop</span></td><td>Repository: <code>Codespaces lifecycle admin</code> – Read and write (pro jistotu i <code>Codespaces</code> – Read and write)</td><td><code>codespace</code></td></tr>
+          <tr><td>Zbývající hodiny zdarma<br><span class="muted small">GET /users/{login}/settings/billing/usage</span></td><td>Account: <code>Plan</code> – Read</td><td><code>user</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <section class="panel" id="token-panel" hidden>
+    <h2>Vlož GitHub token</h2>
+    <p class="muted small" style="margin:0">Token zůstane uložený jen v tomhle prohlížeči. Smažeš ho tlačítkem „Odhlásit / smazat token“.</p>
+    <form class="token-row" id="token-form" autocomplete="off">
+      <input type="password" id="token-input" placeholder="github_pat_… nebo ghp_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="GitHub token">
+      <button class="btn btn-start" type="submit" id="token-save">Uložit token</button>
+    </form>
+    <div id="token-msg" class="cs-note"></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="panel" id="usage">
+      <h2>Zbývá zdarma tento měsíc</h2>
+      <div id="usage-body" class="muted">Načítám…</div>
+    </section>
+
+    <section>
+      <h2 style="margin-left:2px">Moje Codespaces</h2>
+      <div id="cs-list"><div class="panel muted">Načítám…</div></div>
+    </section>
+  </div>
+
+  <footer id="footer"></footer>
+</main>
+
+<script>
+'use strict';
+
+// ---------- Nastavení ----------
+const API = 'https://api.github.com';
+const TOKEN_KEY = 'codespace-ovladani.token';
+const ZDARMA_CORE_HODIN = 120;   // GitHub Free: 120 core-hodin měsíčně (GitHub Pro: 180)
+const POLL_MS = 5000;            // jak často kontrolovat stav po Zapnout/Vypnout
+const POLL_MAX_MS = 20 * 60 * 1000;
+const AUTO_REFRESH_MS = 60 * 1000;
+
+const STAVY = {
+  Available:    ['Běží', 'ok'],
+  Shutdown:     ['Vypnutý', 'off'],
+  Starting:     ['Zapíná se…', 'busy'],
+  ShuttingDown: ['Vypíná se…', 'busy'],
+  Queued:       ['Ve frontě…', 'busy'],
+  Provisioning: ['Připravuje se…', 'busy'],
+  Created:      ['Vytvořen', 'busy'],
+  Awaiting:     ['Čeká…', 'busy'],
+  Rebuilding:   ['Přestavuje se…', 'busy'],
+  Updating:     ['Aktualizuje se…', 'busy'],
+  Exporting:    ['Exportuje se…', 'busy'],
+  Unavailable:  ['Nedostupný', 'err'],
+  Failed:       ['Chyba', 'err'],
+  Moved:        ['Přesunut', 'off'],
+  Archived:     ['Archivován', 'off'],
+  Deleted:      ['Smazán', 'off'],
+  Unknown:      ['Neznámý', 'off'],
+};
+const KONECNE_CHYBOVE = new Set(['Failed', 'Unavailable', 'Deleted', 'Archived', 'Moved']);
+
+// ---------- Pomocné ----------
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  for (const c of children) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+const cislo = (n, des = 1) => Number(n).toLocaleString('cs-CZ', { minimumFractionDigits: 0, maximumFractionDigits: des });
+
+function datum(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return isNaN(d) ? '—' : d.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+// Záloha pro prohlížeče, kde localStorage nejde (soukromý režim Safari): token jen do zavření stránky.
+let sessionToken = '';
+function getToken() {
+  let t = '';
+  try { t = localStorage.getItem(TOKEN_KEY) || ''; } catch { /* nedostupné */ }
+  return t || sessionToken;
+}
+function setToken(t) {
+  try { localStorage.setItem(TOKEN_KEY, t); return true; } catch { return false; }
+}
+function clearToken() {
+  try { localStorage.removeItem(TOKEN_KEY); } catch { /* nic */ }
+}
+function typTokenu(t = getToken()) {
+  if (t.startsWith('github_pat_')) return 'fine';
+  if (t.startsWith('ghp_') || t.startsWith('gho_')) return 'classic';
+  return 'neznamy';
+}
+
+// ---------- GitHub API ----------
+class ApiError extends Error {
+  constructor(status, ghMessage, info = {}) {
+    super(ghMessage || ('HTTP ' + status));
+    this.status = status;
+    this.ghMessage = ghMessage || '';
+    Object.assign(this, info);
+  }
+}
+
+async function gh(path, { method = 'GET', token = getToken(), withResponse = false } = {}) {
+  let res;
+  try {
+    res = await fetch(API + path, {
+      method,
+      cache: 'no-store',
+      headers: {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': 'Bearer ' + token,
+      },
+    });
+  } catch (e) {
+    throw new ApiError(0, '');
+  }
+  if (!res.ok) {
+    let body = {};
+    try { body = await res.json(); } catch { /* bez těla */ }
+    throw new ApiError(res.status, body && body.message, {
+      rateLimited: (res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0',
+      acceptedScopes: res.headers.get('x-accepted-oauth-scopes'),
+      acceptedPerms: res.headers.get('x-accepted-github-permissions'),
+    });
+  }
+  let data = null;
+  const text = await res.text();
+  if (text) { try { data = JSON.parse(text); } catch { data = null; } }
+  return withResponse ? { data, res } : data;
+}
+
+// Srozumitelná česká chybová hláška. kontext: user | list | start | stop | billing
+function hlaska(err, kontext) {
+  const s = err.status;
+  const typ = typTokenu();
+  const gm = err.ghMessage ? ` (GitHub: „${err.ghMessage}“)` : '';
+
+  if (s === 0) return 'Nepodařilo se spojit s GitHubem. Zkontroluj připojení k internetu (Wi-Fi / data) a zkus to znovu.';
+  if (s === 401) return 'Token je neplatný, vypršel nebo byl zrušen. Vytvoř nový token podle návodu nahoře a vlož ho znovu.';
+  if (err.rateLimited || s === 429) return 'GitHub dočasně omezil počet požadavků. Počkej pár minut a zkus to znovu.';
+  if (s >= 500) return `Chyba na straně GitHubu (kód ${s}). Zkus to za chvíli znovu.`;
+
+  const pravo = {
+    list: {
+      fine: 'Fine-grained token potřebuje v „Repository permissions“ oprávnění Codespaces: Read a v „Repository access“ musí mít vybrané repo, ze kterého je Codespace.',
+      classic: 'Classic token potřebuje scope „codespace“.',
+    },
+    start: {
+      fine: 'Fine-grained token potřebuje v „Repository permissions“ oprávnění Codespaces lifecycle admin: Read and write (pro jistotu i Codespaces: Read and write) a přístup k repu, ze kterého je Codespace.',
+      classic: 'Classic token potřebuje scope „codespace“.',
+    },
+    billing: {
+      fine: 'Fine-grained token potřebuje v „Account permissions“ oprávnění Plan: Read-only.',
+      classic: 'Classic token potřebuje scope „user“.',
+    },
+  };
+  const klic = kontext === 'stop' ? 'start' : kontext;
+  const p = pravo[klic];
+  const coChybi = p ? (typ === 'fine' ? p.fine : typ === 'classic' ? p.classic : `${p.fine} ${p.classic}`) : '';
+  const extra = err.acceptedPerms ? ` GitHub vyžaduje: ${err.acceptedPerms}.` : (err.acceptedScopes ? ` GitHub vyžaduje scope: ${err.acceptedScopes}.` : '');
+
+  if (s === 403) {
+    if (kontext === 'billing') return `Token nemá oprávnění číst spotřebu (vyúčtování). ${coChybi}${extra} Token uprav na GitHubu (nebo vytvoř nový) a vlož ho znovu.${gm}`;
+    if (kontext === 'list') return `Token nemá oprávnění vidět Codespaces. ${coChybi}${extra}${gm}`;
+    if (kontext === 'start' || kontext === 'stop') return `Token nemá oprávnění Codespace ${kontext === 'start' ? 'zapnout' : 'vypnout'}. ${coChybi}${extra}${gm}`;
+    return `Přístup odepřen (403).${gm}`;
+  }
+  if (s === 404) {
+    if (kontext === 'billing') return `GitHub spotřebu nevrátil (404). Buď token nemá potřebné oprávnění – ${coChybi} – nebo tvůj účet ještě nemá nové vyúčtování (enhanced billing).${gm}`;
+    if (kontext === 'start' || kontext === 'stop') return `Codespace nebyl nalezen – možná byl smazán, nebo token nemá přístup k jeho repu. ${coChybi}${gm}`;
+    return `Nenalezeno (404). ${coChybi}${gm}`;
+  }
+  if (s === 402) return 'GitHub odmítl Codespace zapnout kvůli vyúčtování – nejspíš došly hodiny zdarma a máš nastavený limit útraty 0 $. Hodiny zdarma se obnoví na začátku dalšího měsíce (nebo uprav rozpočet v Settings → Billing).';
+  if (s === 409) return 'Codespace se právě mění (startuje, vypíná se nebo aktualizuje). Počkej chvíli a zkus to znovu.';
+  if (s === 400 || s === 422) return `GitHub požadavek odmítl (kód ${s}).${gm}`;
+  return `Neočekávaná chyba (kód ${s}).${gm}`;
+}
+
+// ---------- Stav aplikace ----------
+let login = '';
+const codespaces = new Map();  // name -> objekt z API
+const polls = new Map();       // name -> { timer, cil, start, videlJiny }
+const poznamky = new Map();    // name -> { text, err }
+const prace = new Map();       // name -> 'start' | 'stop', právě odeslaný požadavek
+let autoTimer = null;
+
+function showGlobal(text, kind = 'err') {
+  const box = $('global-alert');
+  box.className = 'alert alert-' + kind;
+  box.textContent = text;
+  box.hidden = !text;
+}
+
+function updateFooter() {
+  $('footer').textContent = 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ') + ' · stav se obnovuje automaticky každou minutu';
+}
+
+// ---------- Přihlášení / token ----------
+function showLoggedOut(msg) {
+  stopAll();
+  login = '';
+  codespaces.clear();
+  $('app').hidden = true;
+  $('btn-refresh').hidden = true;
+  $('btn-logout').hidden = true;
+  $('token-panel').hidden = false;
+  $('guide').open = true;
+  $('who').textContent = '';
+  $('footer').textContent = '';
+  $('token-msg').textContent = msg || '';
+  $('token-msg').className = 'cs-note' + (msg ? ' err' : '');
+}
+
+function showLoggedIn() {
+  $('token-panel').hidden = true;
+  $('app').hidden = false;
+  $('btn-refresh').hidden = false;
+  $('btn-logout').hidden = false;
+  $('guide').open = false;
+}
+
+async function nactiUzivatele(token) {
+  const { data, res } = await gh('/user', { token, withResponse: true });
+  login = data.login;
+  const scopes = res.headers.get('x-oauth-scopes');
+  const typ = typTokenu(token);
+  let text = 'Přihlášen jako @' + login + ' · ' + (typ === 'fine' ? 'fine-grained token' : typ === 'classic' ? 'classic token' : 'token');
+  if (scopes !== null && typ !== 'fine') {
+    text += ' · scopes: ' + (scopes.trim() || 'žádné');
+    const s = scopes.split(',').map((x) => x.trim());
+    const chybi = [];
+    if (!s.includes('codespace')) chybi.push('codespace');
+    if (!s.includes('user')) chybi.push('user');
+    if (chybi.length) showGlobal('Classic token nemá scope: ' + chybi.join(', ') + '. ' + (chybi.includes('codespace') ? 'Bez „codespace“ nepůjde výpis ani zapínání. ' : '') + (chybi.includes('user') ? 'Bez „user“ nepůjde zjistit zbývající hodiny. ' : '') + 'Uprav token na GitHubu nebo vytvoř nový.', 'warn');
+  }
+  $('who').textContent = text;
+}
+
+async function ulozToken(e) {
+  e.preventDefault();
+  const t = $('token-input').value.trim();
+  const msg = $('token-msg');
+  if (!t) { msg.textContent = 'Nejdřív vlož token.'; msg.className = 'cs-note err'; return; }
+  const btn = $('token-save');
+  btn.disabled = true;
+  msg.textContent = 'Ověřuji token…';
+  msg.className = 'cs-note';
+  try {
+    showGlobal('');
+    await nactiUzivatele(t);
+    if (!setToken(t)) {
+      msg.textContent = 'Prohlížeč nedovolil token uložit (soukromý režim?). Aplikace poběží jen do zavření stránky.';
+    }
+    $('token-input').value = '';
+    sessionToken = t;
+    showLoggedIn();
+    nactiVse();
+  } catch (err) {
+    msg.textContent = hlaska(err, 'user');
+    msg.className = 'cs-note err';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function odhlasit() {
+  if (!confirm('Opravdu smazat token z tohoto prohlížeče?')) return;
+  clearToken();
+  sessionToken = '';
+  showGlobal('');
+  showLoggedOut('Token byl smazán z tohoto prohlížeče. (Na GitHubu ho můžeš i zrušit: Settings → Developer settings → Personal access tokens.)');
+  $('token-msg').className = 'cs-note';
+}
+
+function neplatnyToken() {
+  showGlobal('');
+  showLoggedOut('Token je neplatný, vypršel nebo byl zrušen. Vytvoř nový podle návodu a vlož ho znovu.');
+}
+
+// ---------- Načítání ----------
+let nacitam = false;
+async function nactiVse() {
+  if (nacitam || !getToken()) return;
+  nacitam = true;
+  const btn = $('btn-refresh');
+  btn.disabled = true;
+  try {
+    if (!login) {
+      try {
+        await nactiUzivatele(getToken());
+      } catch (err) {
+        if (err.status === 401) { neplatnyToken(); return; }
+        showGlobal(hlaska(err, 'user'));
+        $('cs-list').replaceChildren(el('div', { class: 'panel muted', text: 'Nepodařilo se načíst údaje. Zkus „Obnovit“.' }));
+        return;
+      }
+    }
+    await Promise.all([nactiCodespaces(), nactiSpotrebu()]);
+    updateFooter();
+  } finally {
+    nacitam = false;
+    btn.disabled = false;
+  }
+}
+
+async function nactiCodespaces() {
+  try {
+    const data = await gh('/user/codespaces?per_page=100');
+    codespaces.clear();
+    for (const cs of (data && data.codespaces) || []) codespaces.set(cs.name, cs);
+    if ($('global-alert').classList.contains('alert-err')) showGlobal('');
+    renderCodespaces();
+  } catch (err) {
+    if (err.status === 401) { neplatnyToken(); return; }
+    $('cs-list').replaceChildren(el('div', { class: 'alert alert-err', text: hlaska(err, 'list') }));
+  }
+}
+
+// ---------- Codespaces ----------
+function stavInfo(state) {
+  return STAVY[state] || [state || 'Neznámý', 'off'];
+}
+
+function stroj(cs) {
+  const m = cs.machine;
+  if (!m) return 'neznámý';
+  if (m.display_name) return m.display_name;
+  const parts = [];
+  if (m.cpus) parts.push(m.cpus + ' jádra');
+  if (m.memory_in_bytes) parts.push(Math.round(m.memory_in_bytes / 1024 ** 3) + ' GB RAM');
+  return parts.join(', ') || m.name || 'neznámý';
+}
+
+function renderCodespaces() {
+  const list = $('cs-list');
+  if (codespaces.size === 0) {
+    list.replaceChildren(el('div', { class: 'panel' },
+      el('p', { style: 'margin-top:0', text: 'Nemáš žádný Codespace (nebo k němu token nemá přístup).' }),
+      el('p', { class: 'muted small', style: 'margin-bottom:0' },
+        'Vytvoř ho na GitHubu v repu Antigravity: Code → Codespaces → Create codespace on main. U fine-grained tokenu zkontroluj, že má v „Repository access“ vybrané repo Antigravity.')));
+    return;
+  }
+  const items = [...codespaces.values()].sort((a, b) => String(b.last_used_at).localeCompare(String(a.last_used_at)));
+  list.replaceChildren(...items.map(renderCard));
+}
+
+function renderCard(cs) {
+  const [label, kind] = stavInfo(cs.state);
+  const busy = prace.get(cs.name);
+  const poll = polls.get(cs.name);
+  const bezi = cs.state === 'Available';
+  const vypnuty = cs.state === 'Shutdown';
+  const prechod = kind === 'busy';
+
+  const btnStart = el('button', {
+    class: 'btn btn-start', type: 'button',
+    disabled: !!busy || bezi || prechod || (poll && poll.cil === 'Available'),
+    onclick: () => akce(cs.name, 'start'),
+  }, busy === 'start' ? el('span', { class: 'spinner' }) : null, '▶ Zapnout');
+
+  const btnStop = el('button', {
+    class: 'btn btn-stop', type: 'button',
+    disabled: !!busy || vypnuty || cs.state === 'ShuttingDown' || (poll && poll.cil === 'Shutdown'),
+    onclick: () => akce(cs.name, 'stop'),
+  }, busy === 'stop' ? el('span', { class: 'spinner' }) : null, '■ Vypnout');
+
+  const btnOpen = cs.web_url
+    ? el('a', { class: 'btn', href: cs.web_url, target: '_blank', rel: 'noopener noreferrer' }, 'Otevřít ↗')
+    : el('button', { class: 'btn', type: 'button', disabled: true }, 'Otevřít');
+
+  const repo = cs.repository && cs.repository.full_name;
+  const note = poznamky.get(cs.name);
+
+  return el('article', { class: 'cs', 'data-name': cs.name },
+    el('div', { class: 'cs-head' },
+      el('div', { class: 'cs-name', text: cs.display_name || cs.name }),
+      el('span', { class: 'badge st-' + kind, title: 'Stav z GitHubu: ' + (cs.state || '?') },
+        label, el('span', { class: 'raw', text: cs.state || '' }))),
+    el('div', { class: 'cs-meta' },
+      el('div', null, 'Repo: ', el('strong', { text: repo || '—' })),
+      el('div', null, 'Stroj: ' + stroj(cs)),
+      el('div', null, 'Naposledy použit: ' + datum(cs.last_used_at) +
+        (cs.idle_timeout_minutes ? ' · uspání po nečinnosti: ' + cs.idle_timeout_minutes + ' min' : '')),
+      cs.display_name && cs.display_name !== cs.name ? el('div', { class: 'small', text: 'Interní název: ' + cs.name }) : null),
+    el('div', { class: 'cs-actions' }, btnStart, btnStop, btnOpen),
+    el('div', { class: 'cs-note' + (note && note.err ? ' err' : ''), text: note ? note.text : '' }));
+}
+
+function poznamka(name, text, err = false) {
+  if (text) poznamky.set(name, { text, err }); else poznamky.delete(name);
+  renderCodespaces();
+}
+
+async function akce(name, co) {
+  if (prace.has(name)) return;
+  prace.set(name, co);
+  poznamka(name, co === 'start' ? 'Posílám požadavek na zapnutí…' : 'Posílám požadavek na vypnutí…');
+  try {
+    const cs = await gh(`/user/codespaces/${encodeURIComponent(name)}/${co}`, { method: 'POST' });
+    if (cs && cs.name) codespaces.set(cs.name, cs);
+    prace.delete(name);
+    sleduj(name, co === 'start' ? 'Available' : 'Shutdown');
+  } catch (err) {
+    prace.delete(name);
+    if (err.status === 401) { neplatnyToken(); return; }
+    poznamka(name, hlaska(err, co), true);
+  }
+}
+
+// Po Zapnout/Vypnout kontroluje stav každých 5 s, dokud nedosáhne cíle.
+function sleduj(name, cil) {
+  zastavSledovani(name);
+  const p = { timer: null, cil, start: Date.now(), videlJiny: false };
+  polls.set(name, p);
+  const cilText = cil === 'Available' ? 'zapne' : 'vypne';
+  poznamka(name, `Čekám, až se Codespace ${cilText}… (kontroluji každých ${POLL_MS / 1000} s)`);
+
+  const tick = async () => {
+    if (polls.get(name) !== p) return;
+    let cs;
+    try {
+      cs = await gh(`/user/codespaces/${encodeURIComponent(name)}`);
+    } catch (err) {
+      if (err.status === 401) { neplatnyToken(); return; }
+      if (err.status === 404) { zastavSledovani(name); codespaces.delete(name); poznamky.delete(name); renderCodespaces(); return; }
+      if (polls.get(name) !== p) return;
+      poznamka(name, 'Nepodařilo se zjistit stav: ' + hlaska(err, 'list') + ' Zkouším znovu…', true);
+      p.timer = setTimeout(tick, POLL_MS);
+      return;
+    }
+    if (polls.get(name) !== p) return;
+    codespaces.set(cs.name, cs);
+    const uplynulo = Date.now() - p.start;
+    const opacny = cil === 'Available' ? 'Shutdown' : 'Available';
+    if (cs.state !== opacny) p.videlJiny = true;
+
+    if (cs.state === cil) {
+      zastavSledovani(name);
+      poznamka(name, cil === 'Available'
+        ? '✓ Codespace běží. Antigravity se v něm spouští samo – na antigravity.google.com klepni na obnovit.'
+        : '✓ Codespace je vypnutý a nečerpá hodiny.');
+      nactiSpotrebu();
+      return;
+    }
+    if (KONECNE_CHYBOVE.has(cs.state)) {
+      zastavSledovani(name);
+      poznamka(name, 'Codespace skončil ve stavu „' + stavInfo(cs.state)[0] + '“ (' + cs.state + '). Zkus to znovu nebo ho otevři na GitHubu.', true);
+      return;
+    }
+    if (cs.state === opacny && (p.videlJiny || uplynulo > 120000)) {
+      zastavSledovani(name);
+      poznamka(name, cil === 'Available' ? 'Codespace zůstal vypnutý – zapnutí se nepovedlo. Zkus to znovu.' : 'Codespace pořád běží – vypnutí se nepovedlo. Zkus to znovu.', true);
+      return;
+    }
+    if (uplynulo > POLL_MAX_MS) {
+      zastavSledovani(name);
+      poznamka(name, 'Stav se nezměnil ani po 20 minutách. Klepni na „Obnovit“ nebo to zkus znovu.', true);
+      return;
+    }
+    poznamka(name, `Stav: ${stavInfo(cs.state)[0]} – čekám, až se Codespace ${cilText}… (${Math.round(uplynulo / 1000)} s)`);
+    p.timer = setTimeout(tick, POLL_MS);
+  };
+  p.timer = setTimeout(tick, POLL_MS);
+}
+
+function zastavSledovani(name) {
+  const p = polls.get(name);
+  if (p) clearTimeout(p.timer);
+  polls.delete(name);
+}
+
+function stopAll() {
+  for (const name of [...polls.keys()]) zastavSledovani(name);
+  poznamky.clear();
+  prace.clear();
+}
+
+// ---------- Spotřeba (billing) ----------
+function jadraZeSku(sku) {
+  const m = /(\d+)[\s_-]*cores?/i.exec(sku || '');
+  return m ? Number(m[1]) : null;
+}
+
+// Z odpovědi GET /users/{login}/settings/billing/usage spočítá core-hodiny Codespaces compute.
+// Odpověď: { usageItems: [ { date, product, sku, quantity, unitType, pricePerUnit,
+//   grossAmount, discountAmount, netAmount, repositoryName }, ... ] }
+// Compute se účtuje v hodinách běhu stroje (unitType "hours"), počet jader je v názvu SKU
+// (např. "Codespaces compute 2-core") → core-hodiny = hodiny × jádra.
+// Úložiště (SKU se "storage") se do core-hodin nepočítá.
+function spoctiSpotrebu(data) {
+  const items = data && (Array.isArray(data.usageItems) ? data.usageItems : Array.isArray(data.usage_items) ? data.usage_items : null);
+  if (!items) return null;
+  const skupiny = new Map();
+  let celkem = 0;
+  let odhadJader = false;
+  let neznamaJednotka = false;
+
+  for (const it of items) {
+    const product = String(it.product ?? '');
+    const sku = String(it.sku ?? '');
+    if (!/codespace/i.test(product) && !/codespace/i.test(sku)) continue;
+    const mnozstvi = Number(it.quantity ?? it.grossQuantity ?? it.netQuantity ?? 0) || 0;
+    const jednotka = String(it.unitType ?? it.unit_type ?? '');
+    const j = jednotka.toLowerCase();
+    const uloziste = /storage/i.test(sku) || /gigabyte|gb/.test(j);
+
+    let coreHod = null;
+    let jadra = jadraZeSku(sku);
+    if (!uloziste) {
+      const hodiny = /minute/.test(j) ? mnozstvi / 60 : mnozstvi;
+      if (/core/.test(j)) {
+        coreHod = hodiny;                 // už je v core-hodinách
+      } else {
+        if (j && !/hour|minute/.test(j)) neznamaJednotka = true;
+        if (!jadra) { jadra = 2; odhadJader = true; }
+        coreHod = hodiny * jadra;
+      }
+      celkem += coreHod;
+    }
+
+    const klic = sku + '|' + jednotka;
+    const g = skupiny.get(klic) || { sku: sku || product, jednotka, mnozstvi: 0, coreHod: uloziste ? null : 0 };
+    g.mnozstvi += mnozstvi;
+    if (!uloziste) g.coreHod += coreHod;
+    skupiny.set(klic, g);
+  }
+  return { celkem, skupiny: [...skupiny.values()], odhadJader, neznamaJednotka, polozek: items.length };
+}
+
+let spotrebaBezi = false;
+async function nactiSpotrebu() {
+  if (!login || spotrebaBezi) return;
+  spotrebaBezi = true;
+  const body = $('usage-body');
+  const ted = new Date();
+  const rok = ted.getUTCFullYear();
+  const mesic = ted.getUTCMonth() + 1;
+  try {
+    const data = await gh(`/users/${encodeURIComponent(login)}/settings/billing/usage?year=${rok}&month=${mesic}`);
+    const r = spoctiSpotrebu(data);
+    if (!r) {
+      body.className = '';
+      body.replaceChildren(el('div', { class: 'alert alert-warn', style: 'margin:0',
+        text: 'GitHub vrátil spotřebu v nečekaném formátu, nejde ji spočítat. Zbytek aplikace funguje normálně.' }));
+      return;
+    }
+    renderSpotreba(r, rok, mesic);
+  } catch (err) {
+    if (err.status === 401) { neplatnyToken(); return; }
+    body.className = '';
+    body.replaceChildren(el('div', { class: 'alert alert-warn', style: 'margin:0' },
+      el('p', { style: 'margin-top:0', text: hlaska(err, 'billing') }),
+      el('p', { class: 'small', style: 'margin-bottom:0', text: 'Zapínání a vypínání Codespaces funguje i bez toho.' })));
+  } finally {
+    spotrebaBezi = false;
+  }
+}
+
+function renderSpotreba(r, rok, mesic) {
+  const body = $('usage-body');
+  body.className = '';
+  const pouzito = r.celkem;
+  const zbyva = Math.max(0, ZDARMA_CORE_HODIN - pouzito);
+  const pct = Math.min(100, (pouzito / ZDARMA_CORE_HODIN) * 100);
+  const nazevMesice = new Date(Date.UTC(rok, mesic - 1, 15)).toLocaleString('cs-CZ', { month: 'long', year: 'numeric' });
+
+  const bar = el('div', { class: 'bar' + (pct >= 90 ? ' crit' : pct >= 70 ? ' warn' : ''), role: 'progressbar',
+    'aria-valuemin': '0', 'aria-valuemax': String(ZDARMA_CORE_HODIN), 'aria-valuenow': String(Math.round(pouzito)) }, el('div'));
+
+  const casti = [
+    el('div', { class: 'usage-big', text: `Zbývá ${cislo(zbyva)} core-hodin` }),
+    el('div', { class: 'usage-sub' }, '= ', el('strong', { text: `${cislo(zbyva / 2)} hodin` }), ' na 2-core stroji'),
+    bar,
+    el('div', { class: 'usage-legend' },
+      el('span', { text: `Použito ${cislo(pouzito)} z ${ZDARMA_CORE_HODIN} core-hodin (${cislo(pct, 0)} %)` }),
+      el('span', { text: nazevMesice })),
+  ];
+  if (pouzito > ZDARMA_CORE_HODIN) {
+    casti.push(el('div', { class: 'alert alert-err', style: 'margin:12px 0 0',
+      text: `Hodiny zdarma jsou vyčerpané (o ${cislo(pouzito - ZDARMA_CORE_HODIN)} core-hodin víc). Další běh se platí, nebo ho GitHub nepustí – podle tvého limitu útraty.` }));
+  }
+  if (r.odhadJader || r.neznamaJednotka) {
+    casti.push(el('div', { class: 'alert alert-warn', style: 'margin:12px 0 0',
+      text: 'Pozor: u některých položek nešel z odpovědi GitHubu přesně zjistit počet jader nebo jednotka, počítám je jako 2-core stroj v hodinách. Zkontroluj podrobnosti níže.' }));
+  }
+
+  const radky = r.skupiny.map((g) => el('tr', null,
+    el('td', { text: g.sku }),
+    el('td', { class: 'num', text: cislo(g.mnozstvi, 2) }),
+    el('td', { text: g.jednotka || '—' }),
+    el('td', { class: 'num', text: g.coreHod === null ? 'úložiště' : cislo(g.coreHod, 2) })));
+
+  casti.push(el('details', { style: 'margin-top:14px' },
+    el('summary', { class: 'muted small', style: 'cursor:pointer;min-height:44px;display:flex;align-items:center' }, '▸ Podrobnosti z vyúčtování GitHubu (pro kontrolu výpočtu)'),
+    radky.length
+      ? el('div', { class: 'table-wrap' }, el('table', null,
+          el('thead', null, el('tr', null, el('th', { text: 'SKU' }), el('th', { class: 'num', text: 'Množství' }), el('th', { text: 'Jednotka' }), el('th', { class: 'num', text: 'Core-hodiny' }))),
+          el('tbody', null, ...radky)))
+      : el('p', { class: 'muted small', text: 'Tento měsíc zatím žádná spotřeba Codespaces.' }),
+    el('p', { class: 'muted small', text: `Zdroj: GET /users/${login}/settings/billing/usage?year=${rok}&month=${mesic} (${r.polozek} položek celkem). Core-hodiny = hodiny běhu × počet jader stroje. Počítá se kalendářní měsíc v UTC.` })));
+
+  body.replaceChildren(...casti);
+  requestAnimationFrame(() => { bar.firstChild.style.width = pct.toFixed(1) + '%'; });
+}
+
+// ---------- Start ----------
+function planujAuto() {
+  clearInterval(autoTimer);
+  autoTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && getToken() && polls.size === 0) {
+      nactiCodespaces().then(updateFooter);
+    }
+  }, AUTO_REFRESH_MS);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && getToken() && login) nactiVse();
+});
+
+$('token-form').addEventListener('submit', ulozToken);
+$('btn-logout').addEventListener('click', odhlasit);
+$('btn-refresh').addEventListener('click', () => { showGlobal(''); nactiVse(); });
+
+if (getToken()) {
+  showLoggedIn();
+  nactiVse();
+} else {
+  showLoggedOut();
+}
+planujAuto();
+</script>
+</body>
+</html>
