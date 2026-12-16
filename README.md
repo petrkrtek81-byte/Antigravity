@@ -36,13 +36,13 @@ agy
 
 ## Ovládací aplikace
 
-Jednoduchá webová stránka na zapínání a vypínání Codespace z iPadu (nebo mobilu):
+**Codebase Control** – jednoduchá webová stránka na zapínání a vypínání Codespace z iPadu (nebo mobilu):
 
 **https://petrkrtek81-byte.github.io/Antigravity/**
 
 Ukazuje seznam Codespaces s barevným stavem, tlačítka **Zapnout / Vypnout / Otevřít**, odkaz na Antigravity a box **„Zbývá zdarma tento měsíc“** (použité a zbývající core-hodiny ze 120 zdarma, přepočet na hodiny na 2-core stroji). Celá aplikace je jeden soubor [`docs/index.html`](docs/index.html) bez build kroku a bez externích knihoven; volá přímo GitHub API.
 
-Tip: v Safari na iPadu dej **Sdílet → Přidat na plochu**, aplikace se pak otevírá jako samostatná ikona.
+Tip: v Safari na iPadu dej **Sdílet → Přidat na plochu**, aplikace se pak otevírá jako samostatná ikona s vlastním logem.
 
 ### Zapnutí GitHub Pages (jednou)
 
