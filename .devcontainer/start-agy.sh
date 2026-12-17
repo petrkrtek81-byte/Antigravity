@@ -20,7 +20,8 @@ LOG="$HOME/agy-start.log"
 SCRIPT="$(readlink -f "${BASH_SOURCE[0]}")"
 WORKDIR="$(dirname "$(dirname "$SCRIPT")")"
 PRIKAZ="/remote-control"
-CEKANI_MAX=600   # kolik sekund nejvýš čekat, než se agy připraví (třeba na přihlášení)
+CEKANI_MAX=600         # kolik sekund nejvýš čekat, než se agy připraví
+CEKANI_PRIHLASENI=7200 # když agy čeká na přihlášení, dát uživateli až 2 hodiny
 STAV_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache}"
 STAV_SOUBOR="$STAV_DIR/agy-start.stav"   # "bezi", dokud agy v tmux běží
 NTFY_SERVER="${NTFY_SERVER:-https://ntfy.sh}"
@@ -85,9 +86,9 @@ zaloguj_adresu() {
 
 # Počká, až agy ukáže výzvu, a napíše do něj /remote-control + Enter.
 zapnout_remote_control() {
-  local panel="$1" start=$SECONDS hlaseno_prihlaseni=0 obsah
+  local panel="$1" start=$SECONDS hlaseno_prihlaseni=0 obsah limit=$CEKANI_MAX
   sleep 3
-  while [ $((SECONDS - start)) -lt "$CEKANI_MAX" ]; do
+  while [ $((SECONDS - start)) -lt "$limit" ]; do
     agy_bezi || return 0          # agy skončil, chybu zaloguje uvnitr_tmux
     if remote_zapnuty "$panel"; then zaloguj_adresu "$panel"; return 0; fi
 
@@ -112,15 +113,16 @@ zapnout_remote_control() {
 
     if [ "$hlaseno_prihlaseni" -eq 0 ] && grep -qiE 'sign[ -]?in|log ?in|authenticat|authoriz|accounts\.google\.com|verification code' <<< "$obsah"; then
       hlaseno_prihlaseni=1
+      limit=$CEKANI_PRIHLASENI
       log "CHYBA: agy čeká na přihlášení. Otevři terminál Codespace, spusť 'tmux attach -t agy' a přihlas se – $PRIKAZ se pak zapne sám. Obrazovka agy:"
       vypis_panel_do_logu "$panel"
       notifikace "agy čeká na přihlášení" "V $NAZEV otevři terminál, spusť: tmux attach -t agy a přihlas se. Remote Control se pak zapne sám." "warning" 5
     fi
     sleep 2
   done
-  log "CHYBA: agy se do $CEKANI_MAX s nepřipravil. Obrazovka agy:"
+  log "CHYBA: agy se do $limit s nepřipravil. Obrazovka agy:"
   vypis_panel_do_logu "$panel"
-  notifikace "agy se nepřipravil" "agy v $NAZEV nenabídl výzvu ani po $((CEKANI_MAX / 60)) minutách. Podrobnosti: cat ~/agy-start.log" "x" 4
+  notifikace "agy se nepřipravil" "agy v $NAZEV nenabídl výzvu ani po $((limit / 60)) minutách. Podrobnosti: cat ~/agy-start.log" "x" 4
 }
 
 # Tahle část běží uvnitř tmux, aby agy měl skutečný terminál.
