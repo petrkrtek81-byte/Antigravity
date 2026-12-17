@@ -74,8 +74,21 @@ Aplikace potřebuje GitHub token. Zadáš ho jednou přímo v aplikaci; uloží 
 
 ### Antigravity se po zapnutí připojí samo
 
-Po každém startu Codespace se automaticky spustí `agy --remote-control` v tmux session `agy` (zařizuje to `postStartCommand` v [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) a skript [`.devcontainer/start-agy.sh`](.devcontainer/start-agy.sh)). Stačí tedy v aplikaci klepnout na **Zapnout**, počkat na stav **Běží** a na [antigravity.google.com](https://antigravity.google.com) klepnout na **obnovit** – stroj se tam objeví sám.
+Po každém startu Codespace se automaticky spustí `agy` v tmux session `agy` a skript do něj sám napíše **`/remote-control`** + Enter (stejně, jako bys to napsal ručně). Zařizuje to `postStartCommand` v [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) a skript [`.devcontainer/start-agy.sh`](.devcontainer/start-agy.sh). Stačí tedy v aplikaci klepnout na **Zapnout**, počkat na stav **Běží**, zhruba minutu počkat a na [antigravity.google.com](https://antigravity.google.com) klepnout na **obnovit** – stroj se tam objeví sám.
 
-- Poprvé je potřeba se v `agy` přihlásit: otevři Codespace, v terminálu spusť `agy`, přihlas se, ukonči ho a spusť `bash .devcontainer/start-agy.sh` (nebo Codespace vypni a zapni).
-- Když se stroj neobjeví, v terminálu Codespace se podívej do logu `cat ~/agy-start.log` nebo na běžící agy `tmux attach -t agy` (odpojení: **Ctrl+B**, pak **D**).
-- Pokud `agy` není přihlášený, start Codespace se kvůli tomu nezastaví – chyba se jen zapíše do `~/agy-start.log`.
+- **Přihlášení do agy je jen jednou.** Zůstává uložené v Codespace i po Vypnout / Zapnout. Znovu se přihlašuješ jen po smazání Codespace nebo po *Rebuild Container*.
+- Poprvé (nebo když přijde notifikace „agy čeká na přihlášení“): v terminálu Codespace spusť `tmux attach -t agy`, přihlas se a `/remote-control` se pak zapne sám. Odpojení od tmux: **Ctrl+B**, pak **D**.
+- Když se stroj neobjeví, podívej se do logu: `cat ~/agy-start.log`. Je tam i adresa Remote Control.
+- Pokud `agy` není přihlášený, start Codespace se kvůli tomu nezastaví – chyba se jen zapíše do logu (a pošle se notifikace).
+- Při každém startu si Codespace sám stáhne novou verzi repa (`git pull --ff-only`), takže opravy skriptu se projeví bez ručního zásahu. Změny v `devcontainer.json` ale potřebují **Rebuild Container** nebo nový Codespace.
+
+### Notifikace na iPad (volitelné)
+
+Codespace umí poslat push notifikaci, až bude Antigravity online (klepnutím se rovnou otevře), nebo když se něco pokazí (např. agy čeká na přihlášení). Používá bezplatnou službu [ntfy](https://ntfy.sh) bez registrace.
+
+1. Na iPad nainstaluj z App Store aplikaci **ntfy** a povol jí notifikace.
+2. V ntfy klepni na **+** a zadej název kanálu (topic) – vymysli si dlouhý a náhodný, např. `agy-` + 12 náhodných písmen a číslic (vzor z návodu nepoužívej doslova). Kdo zná název, vidí tvoje notifikace, proto ho nikam nezveřejňuj.
+3. Na GitHubu: **Settings → Codespaces → Codespaces secrets → New secret**: Name **`NTFY_TOPIC`**, Value = tvůj název kanálu, Repository access: **Antigravity** → **Add secret**.
+4. Codespace vypni a zapni (secret se načte při startu). Do minuty přijde notifikace „Antigravity je online“.
+
+Název kanálu patří jen do Codespaces secretu, **nikdy ne do souborů v repu**.

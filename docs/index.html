@@ -222,6 +222,14 @@
         </tbody>
       </table>
     </div>
+
+    <h3>Notifikace na iPad (volitelné)</h3>
+    <p class="small" style="margin:6px 0">Codespace ti pošle push notifikaci, až bude Antigravity online (klepnutím se otevře), nebo když se něco pokazí.</p>
+    <ol>
+      <li>Nainstaluj z App Store aplikaci <strong>ntfy</strong>, povol notifikace a přes <strong>+</strong> se přihlas k vlastnímu kanálu (topic) – dlouhý náhodný název (<code>agy-</code> + 12 náhodných písmen a číslic).</li>
+      <li>Na GitHubu: <strong>Settings → Codespaces → Codespaces secrets → New secret</strong>: Name <code>NTFY_TOPIC</code>, Value = název kanálu, Repository access: <code>Antigravity</code>.</li>
+      <li>Codespace tady vypni a zapni – do minuty přijde „Antigravity je online“.</li>
+    </ol>
   </details>
 
   <section class="panel" id="token-panel" hidden>
@@ -676,7 +684,7 @@ function sleduj(name, cil) {
     if (cs.state === cil) {
       zastavSledovani(name);
       poznamka(name, cil === 'Available'
-        ? '✓ Codespace běží. Antigravity se v něm spouští samo – na antigravity.google.com klepni na obnovit.'
+        ? '✓ Codespace běží. Antigravity se v něm do minuty zapne samo (s Remote Control) – pak na antigravity.google.com klepni na obnovit. Máš-li nastavené notifikace, přijde zpráva.'
         : '✓ Codespace je vypnutý a nečerpá hodiny.');
       nactiSpotrebu();
       return;
